@@ -1,11 +1,7 @@
-# GitPulse Metrics & Cost Log
-
-## Account Baseline
-- **Date recorded:** 2026-12-29
-- **Region:** ap-south-1 (Mumbai)
-- **Bucket:** gitpulse-777910569870-aps1
-- **Credits remaining:** ~$140 (exact balance & expiry to be verified in Billing > Credits)
-
-## Run Log
-| id | date | glue_job_run_id | glue_version | workers | execution_time_s | dpu_seconds | bytes_scanned | notes |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+### Phase 2: Silver Iceberg ETL (`gitpulse-bronze-to-silver`)
+| Check | Result |
+| --- | --- |
+| Run 1 duration / DPU hours | `1m 10s` / `0.039167` (~$0.02) |
+| Run 1 `events_iceberg` count (`2026-11-10`) | `3358` |
+| Run 1 `quarantine` count | `0` |
+| Run 2 (idempotency re-run) `events_iceberg` count | `3358` (no duplicates) |
