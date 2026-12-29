@@ -80,3 +80,41 @@ GROUP BY repo_id, repo_name, org_id, org_login, is_public;
 SELECT COUNT(*) AS total_repos, COUNT(DISTINCT repo_id) AS unique_repo_ids
 FROM gitpulse_gold.dim_repo
 WHERE is_current = true;
+-- 4. Top Contributors Daily Mart
+CREATE TABLE gitpulse_gold.mart_top_contributors_daily
+WITH (
+    table_type = 'ICEBERG',
+    format = 'PARQUET',
+    location = 's3://gitpulse-777910569870-aps1/warehouse/gold/mart_top_contributors_daily/',
+    is_external = false
+) AS
+SELECT
+    event_dt,
+    actor_id,
+    actor_login,
+    COUNT(*) AS total_events,
+    COUNT(DISTINCT repo_id) AS repos_touched,
+    SUM(CASE WHEN event_type = 'PushEvent' THEN 1 ELSE 0 END) AS push_events,
+    SUM(CASE WHEN event_type = 'PullRequestEvent' THEN 1 ELSE 0 END) AS pr_events,
+    SUM(CASE WHEN event_type = 'IssuesEvent' THEN 1 ELSE 0 END) AS issue_events
+FROM gitpulse_silver.events_iceberg
+GROUP BY event_dt, actor_id, actor_login;
+
+-- 5. Organization Activity Daily Mart
+CREATE TABLE gitpulse_gold.mart_org_activity_daily
+WITH (
+    table_type = 'ICEBERG',
+    format = 'PARQUET',
+    location = 's3://gitpulse-777910569870-aps1/warehouse/gold/mart_org_activity_daily/',
+    is_external = false
+) AS
+SELECT
+    event_dt,
+    org_id,
+    org_login,
+    COUNT(*) AS total_events,
+    COUNT(DISTINCT repo_id) AS active_repos,
+    COUNT(DISTINCT actor_id) AS unique_contributors
+FROM gitpulse_silver.events_iceberg
+WHERE org_id IS NOT NULL
+GROUP BY event_dt, org_id, org_login;
