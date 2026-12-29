@@ -1,0 +1,31 @@
+{
+  "Comment": "GitPulse Pipeline: Ingest GH Archive (Lambda) -> Silver Iceberg ETL (Glue)",
+  "StartAt": "IngestGHArchive",
+  "States": {
+    "IngestGHArchive": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "arn:aws:lambda:ap-south-1:777910569870:function:gitpulse-ingest-github",
+        "Payload.$": "$"
+      },
+      "Retry": [
+        {
+          "ErrorEquals": ["States.TaskFailed", "Lambda.ServiceException"],
+          "IntervalSeconds": 10,
+          "MaxAttempts": 2,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Next": "RunBronzeToSilverGlue"
+    },
+    "RunBronzeToSilverGlue": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Parameters": {
+        "JobName": "gitpulse-bronze-to-silver"
+      },
+      "End": true
+    }
+  }
+}
